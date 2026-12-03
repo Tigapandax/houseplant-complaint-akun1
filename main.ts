@@ -25,6 +25,30 @@ function problems(s: string): string[] {
   return out;
 }
 
+// Self-test: the validator must reject the failure shapes the gate would
+// refuse, so a future text edit cannot silently ship an invalid entry.
+function selfTest(): void {
+  const cases: Array<[string, string]> = [
+    ["", "empty"],
+    ["x".repeat(GATE_MAX + 1), "over gate"],
+    ["two\nlines.", "not one line"],
+    ["no ending punctuation", "no ending punctuation"],
+    ["Still no water. The fern sends its regards.", ""],
+  ];
+  for (const [sample, expect] of cases) {
+    const got = problems(sample);
+    if (expect === "" && got.length > 0) {
+      console.error(`self-test failed: valid sample rejected (${got.join("; ")})`);
+      process.exit(1);
+    }
+    if (expect !== "" && !got.some((p) => p.includes(expect))) {
+      console.error(`self-test failed: sample missing "${expect}" (got ${got.join("; ")})`);
+      process.exit(1);
+    }
+  }
+}
+selfTest();
+
 const bad = problems(text);
 if (bad.length > 0) {
   console.error(`entry rejected: ${bad.join("; ")}`);
